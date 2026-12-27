@@ -7,4 +7,7 @@ pls come visit and add a message :3
 
 all artwork done by me
 
+might have some public facing api keys oops :p
+
+
 Read [TODO.md](./TODO.md) to see what im working on.
