@@ -5,10 +5,9 @@ const firebaseConfig = {
   projectId: "christmastree-2b825",
   storageBucket: "christmastree-2b825.firebasestorage.app",
   messagingSenderId: "741548244303",
-  appId: "1:741548244303:web:8b26186883188a8df4593a"
-};
+  appId: "1:741548244303:web:ba59caec26fcc466f4593a"
+}; 
 
- 
 firebase.initializeApp(firebaseConfig);
 const notebook = firebase.database().ref("gifts");
  
@@ -30,7 +29,7 @@ const readGift = document.getElementById("readGift");
 const readMessage = document.getElementById("readMessage");
 const readName = document.getElementById("readName");
 const closeButton = document.getElementById("closeButton");
- 
+
  
 let tapX = 0;
 let tapY = 0;
@@ -94,21 +93,30 @@ tree.addEventListener("click", function (event) {
     writeBox.showModal();
 });
  
- 
+
+notebook.on("value", () => {}, (err) =>{
+    console.error("firebase read no worky", err);
+});
+
 form.addEventListener("submit", function (event) {
     event.preventDefault();
     const picture = form.querySelector("input[name='gift']:checked").value;
- 
-    notebook.push({
+    const payload = {
         name: nameInput.value.trim(),
         message: messageInput.value.trim(),
         picture: picture,
         x: tapX,
         y: tapY
+    };
+    notebook.push(payload, (err) =>{
+        if(err){
+            console.error("firebase write no worky :c", err);
+            alert("cant save" + err.message);
+            return;
+        }
+        messageInput.value = "";
+        writeBox.close();
     });
- 
-    messageInput.value = "";
-    writeBox.close();
 });
  
  
