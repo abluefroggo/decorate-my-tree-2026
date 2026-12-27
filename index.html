@@ -22,15 +22,16 @@
                 <p>Pick a gift:</p>
                 <div id="picker">
                     <label><input type="radio" name="gift" value="draw"><span class="pickertxt">draw me smth :333</span></label>
-                    <canvas id="drawCanvas" width="120" height="120" hidden></canvas>
                     <label><input type="radio" name="gift" value="assets/present.png" checked><img src="assets/present.png" alt="Gift 1"></label>
                     <label><input type="radio" name="gift" value="assets/presentr.png"><img src="assets/presentr.png" alt="Gift 2"></label>
                     <label><input type="radio" name="gift" value="assets/presentg.png"><img src="assets/presentg.png" alt="Gift 3"></label>
                 </div>
+                <canvas id="drawCanvas" width="120" height="120" hidden></canvas>
+
                 <label for="nameInput">your name</label>
                 <input id="nameInput" type="text" maxlength="30" required>
  
-                <label for="messageInput">your message</label>
+                <label for="messageInput">your message (required)</label>
                 <textarea id="messageInput" maxlength="200" rows="4" required></textarea>
                 
                 <p class="note">everyone who visits this page can read your message :3c</p>
@@ -42,6 +43,7 @@
 
         <dialog id="readBox">
             <img id="readGift" alt="" width="80">
+            <img id="readDrawing" alt="" width="180" hidden>
             <p id="readMessage"></p>
             <p id="readName" class="note"></p>
             <button id="closeButton" class="outline">close</button>

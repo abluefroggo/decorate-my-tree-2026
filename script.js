@@ -26,38 +26,80 @@ const formCancel = document.getElementById("formCancel");
  
 const readBox = document.getElementById("readBox");
 const readGift = document.getElementById("readGift");
+const readDrawing = document.getElementById("readDrawing");
 const readMessage = document.getElementById("readMessage");
 const readName = document.getElementById("readName");
 const closeButton = document.getElementById("closeButton");
 
- 
+const canvas = document.getElementById("drawCanvas");
+const ctx = canvas.getContext("2d");
+ctx.lineWidth = 6;
+ctx.lineCap = "round"
+ctx.strokeStyle = "#062d14"
+
+let drawing = false;
+function cpos(e){
+    const r = canvas.getBoundingClientRect();
+    return [(e.clientX - r.left) * canvas.width / r.width,
+            (e.clientY - r.top) * canvas.height / r.height];
+}
+
+canvas.addEventListener("pointerdown", e => {
+    drawing = true;
+    canvas.setPointerCapture(e.pointerId);
+    ctx.beginPath();
+    ctx.moveTo(...cpos(e));
+});
+
+canvas.addEventListener("pointermove", e => {
+    if (!drawing) return;
+    ctx.lineTo(...cpos(e));
+    ctx.stroke();
+});
+
+canvas.addEventListener("pointerup", () => drawing = false);
+canvas.addEventListener("pointercancel", () => drawing = false);
+
+form.addEventListener("change", () => {
+    canvas.hidden = form.querySelector("input[name='gift']:checked").value !== "draw";
+});
+
+
 let tapX = 0;
 let tapY = 0;
 let giftCount = 0;
 let placing = false;
  
- 
 function showGift(gift) {
     const image = document.createElement("img");
-    image.src = gift.picture;
+    image.src = gift.drawing || gift.picture;   // was: image.src = gift.picture;
     image.className = "gift";
     image.style.left = gift.x + "%";
     image.style.top = gift.y + "%";
- 
+
     image.addEventListener("click", function () {
-        readGift.src = gift.picture;
         readMessage.textContent = gift.message;
         readName.textContent = "from " + gift.name;
+
+        if (gift.drawing) {
+            readGift.hidden = true;
+            readGift.removeAttribute("src");
+            readDrawing.src = gift.drawing;
+            readDrawing.hidden = false;
+        } else {
+            readDrawing.hidden = true;
+            readDrawing.removeAttribute("src");
+            readGift.src = gift.picture;
+            readGift.hidden = false;
+        }
+
         readBox.showModal();
     });
- 
+
     tree.appendChild(image);
- 
     giftCount = giftCount + 1;
     count.textContent = "gifts: " + giftCount;
 }
- 
- 
 notebook.on("child_added", function (snapshot) {
     showGift(snapshot.val());
 });
@@ -100,14 +142,25 @@ notebook.on("value", () => {}, (err) =>{
 
 form.addEventListener("submit", function (event) {
     event.preventDefault();
-    const picture = form.querySelector("input[name='gift']:checked").value;
+    const selected = form.querySelector("input[name='gift']:checked").value;
+    const isDraw = selected === "draw";
+    const picture = isDraw ? "assets/present.png" : selected;
+    const drawingData = isDraw ? canvas.toDataURL("image/png") : "";
+    const message = messageInput.value.trim();
+    if (!message){
+        alert("please write a message!");
+        return;
+    }
     const payload = {
         name: nameInput.value.trim(),
         message: messageInput.value.trim(),
         picture: picture,
         x: tapX,
-        y: tapY
+        y: tapY,
+        drawing: drawingData,
     };
+
+
     notebook.push(payload, (err) =>{
         if(err){
             console.error("firebase write no worky :c", err);
@@ -115,6 +168,7 @@ form.addEventListener("submit", function (event) {
             return;
         }
         messageInput.value = "";
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
         writeBox.close();
     });
 });

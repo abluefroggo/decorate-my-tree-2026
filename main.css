@@ -76,5 +76,26 @@ p{
     background: #e5f3e9;
 }
 
+#drawCanvas{
+    display: block;
+    margin: 8px auto 0;
+    border: 3px solid black;
+    border-radius: 12px;
+    touch-action: none;
+    cursor: crosshair;
+}
+#drawCanvas[hidden] {display: none;}
+.pickertxt{
+    display: inline-block;
+    padding: 15px 12px;
+    border: 3px solid transparent;
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: monospace;
+}
 
-
+#picker input:checked + .pickertxt{
+    border-color: green;
+    background: #e5f3e9;
+    color: #031407;
+}
